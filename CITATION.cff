@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: Please cite this release and the original data sources listed in the README.
+title: Actigy BPO Medical billing workload calculator
+type: software
+authors:
+- name: Actigy BPO
+  website: https://actigy.com/
+version: 1.0.0
+date-released: '2026-12-25'
+repository-code: https://github.com/ActigyBPO/medical-billing-workload-calculator
+url: https://actigy.com/resources/medical-billing-time-per-transaction/
+abstract: Actigy BPO calculator for medical billing workload, channel mix and rework. Includes eight transaction types from
+  the 2024 CAQH Index, derived hours per 1,000 transactions and tests.
+keywords:
+- medical-billing
+- revenue-cycle-management
+- healthcare
+- workload-estimation
+- dataset
