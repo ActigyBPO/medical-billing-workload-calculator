@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Medical billing workload calculator | Actigy BPO</title>
+<meta name="description" content="Compare a mix of billing channels with fully electronic processing, including new rework.">
+<style>
+:root{--ink:#112f36;--muted:#47636a;--line:#c8d6d4;--accent:#b9d8ff}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f2;color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+main{width:min(1100px,93%);margin:auto;padding:24px 0}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{font-size:20px;letter-spacing:-.04em;font-weight:800;display:flex;align-items:center;gap:10px}
+.mark{display:grid;place-items:center;width:34px;height:34px;background:var(--ink);color:var(--accent);border-radius:11px}
+small,.kicker,footer{font-size:13px;font-weight:550;color:var(--muted)}
+.kicker{letter-spacing:.11em;text-transform:uppercase;margin:30px 0 6px}
+h1{font-size:clamp(29px,4vw,47px);line-height:1.12;letter-spacing:-.042em;margin:0;text-wrap:balance}
+p{margin:6px 0 16px;color:var(--muted)}
+.lead{font-size:17px;max-width:72ch;margin:12px 0 28px}
+.layout{display:grid;grid-template-columns:1.24fr 1fr;gap:22px;align-items:start}
+form,.result{border-radius:18px;padding:clamp(17px,3vw,30px);min-width:0}
+form{background:white;border:1px solid var(--line)}
+fieldset{padding:0;margin:0;border:0;min-width:0}
+fieldset+fieldset{margin-top:24px}
+legend{font-size:19px;font-weight:680;letter-spacing:-.02em;padding:0}
+fieldset p,.tip{font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+label{font-weight:600;display:grid;align-content:space-between;gap:5px;font-size:14px;min-width:0}
+.wide{grid-column:1/-1}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-width:0;background:#f7faf9;border:1px solid #aebfbd;border-radius:8px;font-size:16px;font-weight:500;line-height:1.4;padding:10px;font-variant-numeric:tabular-nums}
+textarea{resize:vertical;font-size:14px;line-height:1.6}
+:focus-visible{outline:3px solid #27827a;outline-offset:3px}
+input::placeholder{color:#536b73}
+button{cursor:pointer;padding:11px 16px;border:0;border-radius:9px;font-weight:650;font-size:15px}
+button:disabled{opacity:.55;cursor:default}
+.result{background:var(--ink);color:white;position:sticky;top:15px}
+.result .kicker{color:#d1e4e6;margin:0 0 10px}
+#value{font-size:clamp(30px,4.2vw,48px);font-weight:700;letter-spacing:-.04em;line-height:1.1;color:var(--accent);overflow-wrap:anywhere}
+dl{margin:23px 0}
+dl div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #49646a;padding:11px 0}
+dt{color:#dbeaec;font-size:14px}dd{font-weight:630;text-align:right;margin:0;font-variant-numeric:tabular-nums}
+.tip{color:#e1ecec;min-height:44px}
+#save{background:var(--accent);color:var(--ink)}
+#reset{color:white;background:transparent;border:1px solid #84a1a1}
+.result button:focus-visible{outline-color:white}
+#source{font-size:13px;color:#c1d9db;margin:21px 0 0}
+footer{margin-top:25px;padding-top:18px;border-top:1px solid var(--line)}
+a{color:inherit;text-underline-offset:3px}
+footer p{flex-basis:100%;font-weight:400;margin:0}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.result{position:static}main{padding-top:16px}.grid{gap:12px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="mark" aria-hidden="true">A</span>Actigy BPO</div><small>Research tools &nbsp; / &nbsp; v1.0.0</small></header>
+<p class="kicker">Revenue cycle management</p>
+<h1>Medical billing workload calculator</h1>
+<p class="lead">Compare a mix of billing channels with fully electronic processing, including new rework.</p>
+<noscript>Enable JavaScript to calculate locally. The repository README includes the formulas.</noscript>
+<section class="layout" aria-label="Calculator">
+<form id="inputs" autocomplete="off" novalidate>
+<fieldset><legend>Transaction mix</legend><p>Any remaining transactions are electronic. New rework applies to the proposed process only.</p><div class="grid"><label class="wide">Transaction type<select id="task"><option value="0" selected>Claim status inquiry</option><option value="1">Prior authorization</option><option value="2">Eligibility and benefits</option><option value="3">Acknowledgments</option><option value="4">Claim submission</option><option value="5">Attachments</option><option value="6">Remittance advice</option><option value="7">Claim payment</option></select></label>
+<label>All transactions<input type="number" id="volume" min="0" max="1000000000" step="1" value="1000"></label>
+<label>Manual count<input type="number" id="man" min="0" max="1000000000" step="1" value="250"></label>
+<label>Partially electronic count<input type="number" id="part" min="0" max="1000000000" step="1" value="750"></label>
+<label>New exception items<input type="number" id="extra" min="0" max="1000000000" step="1" value="50"></label>
+<label>Extra minutes per exception<input type="number" id="minutes" min="0" max="100000" step="0.01" value="15"></label>
+</div></fieldset>
+<fieldset><legend>Override historical minutes per item</legend><p>Blank fields use the historical average shown. Changing transaction type clears time overrides.</p><div class="grid"><label>Manual<input type="number" id="minsM" min="0" max="100000" step="0.01" value=""></label>
+<label>Partial<input type="number" id="minsP" min="0" max="100000" step="0.01" value=""></label>
+<label>Electronic<input type="number" id="minsE" min="0" max="100000" step="0.01" value=""></label>
+</div></fieldset>
+
+</form>
+<aside class="result" aria-label="Results">
+<div aria-live="polite" aria-atomic="true">
+<p class="kicker" id="label">Calculation</p>
+<div id="value"></div>
+<dl id="items"></dl>
+<p id="tip" class="tip"></p>
+</div>
+<div class="row"><button id="save" type="button" disabled>Export CSV</button><button type="button" id="reset">Reset example</button></div>
+<p id="source">2023 activity · 2024 CAQH Index<br>2024 CAQH Index, 2023 medical provider averages. Use local times when available.</p>
+</aside>
+</section>
+<footer>
+<span>Use aggregate figures only. Inputs stay in this browser.</span>
+<span><a href="https://actigy.com/resources/medical-billing-time-per-transaction/">Actigy BPO methodology</a> &nbsp; · &nbsp; <a href="https://github.com/ActigyBPO/medical-billing-workload-calculator/blob/main/billing-time-by-channel.csv">Reference CSV</a></span>
+</footer>
+</main>
+<script id="model">
+'use strict'
+const schema=[
+  {
+    "id": "task",
+    "label": "Transaction type",
+    "value": 0,
+    "type": "select",
+    "options": [
+      "Claim status inquiry",
+      "Prior authorization",
+      "Eligibility and benefits",
+      "Acknowledgments",
+      "Claim submission",
+      "Attachments",
+      "Remittance advice",
+      "Claim payment"
+    ]
+  },
+  {
+    "id": "volume",
+    "label": "All transactions",
+    "value": 1000,
+    "type": "number",
+    "min": 0,
+    "max": 1000000000,
+    "step": 1
+  },
+  {
+    "id": "man",
+    "label": "Manual count",
+    "value": 250,
+    "type": "number",
+    "min": 0,
+    "max": 1000000000,
+    "step": 1
+  },
+  {
+    "id": "part",
+    "label": "Partially electronic count",
+    "value": 750,
+    "type": "number",
+    "min": 0,
+    "max": 1000000000,
+    "step": 1
+  },
+  {
+    "id": "extra",
+    "label": "New exception items",
+    "value": 50,
+    "type": "number",
+    "min": 0,
+    "max": 1000000000,
+    "step": 1
+  },
+  {
+    "id": "minutes",
+    "label": "Extra minutes per exception",
+    "value": 15,
+    "type": "number",
+    "min": 0,
+    "max": 100000,
+    "step": 0.01
+  },
+  {
+    "id": "minsM",
+    "label": "Manual",
+    "value": null,
+    "type": "number",
+    "min": 0,
+    "max": 100000,
+    "step": 0.01
+  },
+  {
+    "id": "minsP",
+    "label": "Partial",
+    "value": null,
+    "type": "number",
+    "min": 0,
+    "max": 100000,
+    "step": 0.01
+  },
+  {
+    "id": "minsE",
+    "label": "Electronic",
+    "value": null,
+    "type": "number",
+    "min": 0,
+    "max": 100000,
+    "step": 0.01
+  }
+]
+const reference=[
+  [
+    "claim_status",
+    "Claim status inquiry",
+    25,
+    10,
+    7
+  ],
+  [
+    "authorization",
+    "Prior authorization",
+    24,
+    16,
+    10
+  ],
+  [
+    "eligibility",
+    "Eligibility and benefits",
+    16,
+    8,
+    4
+  ],
+  [
+    "acknowledgments",
+    "Acknowledgments",
+    12,
+    9,
+    4
+  ],
+  [
+    "submission",
+    "Claim submission",
+    12,
+    null,
+    5
+  ],
+  [
+    "attachments",
+    "Attachments",
+    11,
+    null,
+    7
+  ],
+  [
+    "remittance",
+    "Remittance advice",
+    9,
+    8,
+    5
+  ],
+  [
+    "payment",
+    "Claim payment",
+    8,
+    null,
+    5
+  ]
+]
+const defaults=Object.fromEntries(schema.map(f=>[f.id,f.value]))
+const fmt=n=>typeof n==='number'?n.toLocaleString('en-US',{maximumFractionDigits:2}):n
+const round=n=>Math.round(n*1e6)/1e6
+function run(input) {
+  const values={}
+  for (const f of schema) {
+    const v=input[f.id]
+    if (f.type==='dates') {
+      if (typeof v!=='string') throw Error('Enter closures as calendar dates.')
+      values[f.id]=v
+    } else if (f.value===null && (v===null||v==='')) {
+      values[f.id]=null
+    } else {
+      const n=typeof v==='string' && v.trim()!=='' ? Number(v):v
+      if (!Number.isFinite(n)) throw Error('Enter a number for '+f.label+'.')
+      if (f.type==='select') {
+        if (!Number.isInteger(n) || !f.options[n]) throw Error('Select '+f.label+'.')
+      } else {
+        if(n<f.min||n>f.max) throw Error(f.label+' must be between '+f.min+' and '+f.max+'.')
+        if(f.step===1&&!Number.isInteger(n)) throw Error(f.label+' must be a whole number.')
+        if(f.step!==1&&Math.abs(n*100-Math.round(n*100))>1e-7) throw Error('Use up to two decimal places for '+f.label+'.')
+      }
+      values[f.id]=n
+    }
+  }
+  return {...calculate(values),values}
+}
+function calculate(x) {
+  const [, label, m, p, e] = reference[x.task]
+  const manual = x.minsM ?? m
+  const partial = x.minsP ?? p
+  const electronic = x.minsE ?? e
+  if (x.man + x.part > x.volume) throw Error('Manual and partial counts cannot exceed total transactions.')
+  if (x.extra > x.volume) throw Error('Exception items cannot exceed total transactions.')
+  if (partial === null && x.part > 0) throw Error('No partial time was published for this task. Enter your own minutes or set the partial count to zero.')
+  const auto = x.volume - x.man - x.part
+  const base = (manual*x.man + (partial ?? 0)*x.part + electronic*auto) / 60
+  const proposed = electronic*x.volume / 60
+  const rework = x.extra*x.minutes / 60
+  const gross = ((manual-electronic)*x.man + ((partial ?? 0)-electronic)*x.part) / 60
+  const diff = round(gross - rework)
+  return {
+    value:fmt(diff) + ' h', label:'Net hours released',
+    items:[['Current handling',fmt(base)+' h'],['All electronic before rework',fmt(proposed)+' h'],
+      ['New rework',fmt(rework)+' h'],['All electronic with rework',fmt(proposed+rework)+' h']],
+    tip:diff < 0 ? 'Extra work costs ' + fmt(-diff) + ' more hours than today.' :
+      diff === 0 ? 'This mix breaks even on staff time.' : 'This is modeled handling time. Verify it against a sample of completed transactions.',
+    out:{task_name:label, manual_min:manual,partial_min:partial ?? 'unavailable',electronic_min:electronic,
+      electronic_count:auto,current_hours:round(base),all_electronic_hours:round(proposed),
+      extra_hours:round(rework),gross_hours_released:round(gross),net_hours_released:diff}
+  }
+}
+
+function csvFor(r) {
+  const entries = schema.map(f=>{
+    let val=r.values[f.id]
+    if (f.type==='select') val=f.options[val]
+    if (f.type==='dates') val=val.trim().split(/[,\s]+/).filter(Boolean).join('|')
+    return ['input_'+f.id, val ?? '']
+  })
+  const meta=[['model','medical-billing-workload-calculator'],['version','1.0.0'],['source','https://actigy.com/resources/medical-billing-time-per-transaction/'],...entries,...Object.entries(r.out)]
+  const rows=r.calendar ? [[...r.calendar[0],'target_business_day','us_closures','england_wales_closures','model_version','methodology'],
+    ...r.calendar.slice(1).map(row=>[...row,r.values.target,entries[2][1],entries[3][1],'1.0.0','https://actigy.com/resources/medical-billing-time-per-transaction/'])]
+    :[['field','value'],...meta]
+  return rows.map(row=>row.map(cell=>'"'+String(cell).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
+}
+</script>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+let current=null
+function update() {
+  const data={}
+  el('items').replaceChildren()
+  try {
+    for(const f of schema){
+      const field=el(f.id)
+      if (field.validity.badInput) throw Error('Check '+f.label+'.')
+      data[f.id]=field.value
+    }
+    if (el('task')) {
+      const row=reference[Number(data.task)]
+      for(const [index,id] of ['minsM','minsP','minsE'].entries()){
+        const val=row[index+2]
+        el(id).placeholder=val===null?'Unavailable':String(val)+' min'
+      }
+    }
+    current=run(data)
+    el('label').textContent=current.label
+    el('value').textContent=current.value
+    el('tip').textContent=current.tip
+    for(const [key,val] of current.items) {
+      const line=document.createElement('div')
+      const term=document.createElement('dt'), definition=document.createElement('dd')
+      term.textContent=key
+      definition.textContent=fmt(val)
+      line.append(term,definition)
+      el('items').append(line)
+    }
+  } catch(e) {
+    current=null
+    el('value').textContent='Check inputs'
+    el('label').textContent='Calculation paused'
+    el('tip').textContent=e.message
+  }
+  el('save').disabled=!current
+}
+el('inputs').addEventListener('input',event=>{
+  if(event.target.id==='task') for(const id of ['minsM','minsP','minsE']) el(id).value=''
+  update()
+})
+el('inputs').addEventListener('submit',event=>event.preventDefault())
+el('reset').addEventListener('click',()=>{el('inputs').reset();update()})
+el('save').addEventListener('click',()=>{
+  if (!current) return
+  const link=document.createElement('a')
+  link.download='medical-billing-workload-calculator-results.csv'
+  link.href=URL.createObjectURL(new Blob([csvFor(current)],{type:'text/csv;charset=utf-8'}))
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+})
+update()
+</script>
+</body>
+</html>
